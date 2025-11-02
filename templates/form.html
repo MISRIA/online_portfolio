@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Generator - Create Your Portfolio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c62828;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1em;
+        }
+
+        .required {
+            color: #c62828;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="url"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .skills-textarea {
+            min-height: 120px;
+        }
+
+        .help-text {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .projects-section {
+            border: 2px dashed #e0e0e0;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .project-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .project-item h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            box-shadow: 0 3px 10px rgba(108, 117, 125, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Portfolio Generator</h1>
+        <p class="subtitle">Create your professional portfolio in minutes</p>
+
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form action="/generate" method="POST" id="portfolioForm">
+            <!-- Basic Information -->
+            <div class="form-group">
+                <label for="name">Full Name <span class="required">*</span></label>
+                <input type="text" id="name" name="name" required 
+                       value="{{ data.name if data else '' }}" 
+                       placeholder="John Doe">
+            </div>
+
+            <div class="form-group">
+                <label for="title">Professional Title</label>
+                <input type="text" id="title" name="title" 
+                       value="{{ data.title if data else '' }}" 
+                       placeholder="Software Developer">
+            </div>
+
+            <div class="form-group">
+                <label for="bio">Bio / About Me</label>
+                <textarea id="bio" name="bio" 
+                          placeholder="Tell us about yourself...">{{ data.bio if data else '' }}</textarea>
+            </div>
+
+            <!-- Skills -->
+            <h2 class="section-title">Skills</h2>
+            <div class="form-group">
+                <label for="skills">Your Skills</label>
+                <textarea id="skills" name="skills" class="skills-textarea" 
+                          placeholder="Enter one skill per line&#10;Python&#10;JavaScript&#10;React">{{ data.skills if data else '' }}</textarea>
+                <p class="help-text">Enter one skill per line</p>
+            </div>
+
+            <!-- Projects -->
+            <h2 class="section-title">Projects</h2>
+            <div class="projects-section" id="projectsContainer">
+                <div class="project-item">
+                    <h3>Project 1</h3>
+                    <div class="form-group">
+                        <label for="project_name_1">Project Name</label>
+                        <input type="text" name="project_name[]" id="project_name_1" 
+                               placeholder="E-Commerce Website">
+                    </div>
+                    <div class="form-group">
+                        <label for="project_desc_1">Description</label>
+                        <textarea name="project_desc[]" id="project_desc_1" 
+                                  placeholder="A full-stack e-commerce platform..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="project_link_1">Project URL (optional)</label>
+                        <input type="url" name="project_link[]" id="project_link_1" 
+                               placeholder="https://example.com">
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="addProject()">+ Add Another Project</button>
+
+            <!-- Contact Information -->
+            <h2 class="section-title">Contact Information</h2>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" 
+                       value="{{ data.email if data else '' }}" 
+                       placeholder="john.doe@example.com">
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" 
+                       value="{{ data.phone if data else '' }}" 
+                       placeholder="+1 (555) 123-4567">
+            </div>
+
+            <div class="form-group">
+                <label for="location">Location</label>
+                <input type="text" id="location" name="location" 
+                       value="{{ data.location if data else '' }}" 
+                       placeholder="New York, NY">
+            </div>
+
+            <!-- Social Links -->
+            <h2 class="section-title">Social Media Links</h2>
+            <div class="form-group">
+                <label for="github">GitHub URL</label>
+                <input type="url" id="github" name="github" 
+                       value="{{ data.github if data else '' }}" 
+                       placeholder="https://github.com/username">
+            </div>
+
+            <div class="form-group">
+                <label for="linkedin">LinkedIn URL</label>
+                <input type="url" id="linkedin" name="linkedin" 
+                       value="{{ data.linkedin if data else '' }}" 
+                       placeholder="https://linkedin.com/in/username">
+            </div>
+
+            <div class="form-group">
+                <label for="twitter">Twitter/X URL</label>
+                <input type="url" id="twitter" name="twitter" 
+                       value="{{ data.twitter if data else '' }}" 
+                       placeholder="https://twitter.com/username">
+            </div>
+
+            <div class="form-group">
+                <label for="website">Personal Website URL</label>
+                <input type="url" id="website" name="website" 
+                       value="{{ data.website if data else '' }}" 
+                       placeholder="https://yourwebsite.com">
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn">Generate Portfolio</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let projectCount = 1;
+
+        function addProject() {
+            projectCount++;
+            const container = document.getElementById('projectsContainer');
+            const newProject = document.createElement('div');
+            newProject.className = 'project-item';
+            newProject.innerHTML = `
+                <h3>Project ${projectCount}</h3>
+                <div class="form-group">
+                    <label for="project_name_${projectCount}">Project Name</label>
+                    <input type="text" name="project_name[]" id="project_name_${projectCount}" 
+                           placeholder="Project Name">
+                </div>
+                <div class="form-group">
+                    <label for="project_desc_${projectCount}">Description</label>
+                    <textarea name="project_desc[]" id="project_desc_${projectCount}" 
+                              placeholder="Project description..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="project_link_${projectCount}">Project URL (optional)</label>
+                    <input type="url" name="project_link[]" id="project_link_${projectCount}" 
+                           placeholder="https://example.com">
+                </div>
+            `;
+            container.appendChild(newProject);
+        }
+    </script>
+</body>
+</html>
+
